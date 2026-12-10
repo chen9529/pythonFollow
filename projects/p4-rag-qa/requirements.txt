@@ -1,0 +1,12 @@
+# v2 需要
+chromadb>=0.5
+openai>=1.40
+pypdf>=5.0
+python-dotenv>=1.0
+
+# 可选
+langchain>=0.3            # v3 想省事时再用
+langchain-community>=0.3
+tiktoken>=0.7
+jieba>=0.42               # 中文切分/关键词时可能用到
+pandas>=2.2               # 评测结果统计

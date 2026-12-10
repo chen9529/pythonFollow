@@ -1,0 +1,3 @@
+# 项目 1 只用标准库，无需安装依赖。
+# 如果要跑测试，安装：
+#   python -m pip install pytest

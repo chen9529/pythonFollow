@@ -1,0 +1,13 @@
+# IDE
+.idea/
+
+# 数据 / 日志 / 大文件
+*.log
+*.csv
+big_number_file.txt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
