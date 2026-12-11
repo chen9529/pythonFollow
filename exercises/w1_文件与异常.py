@@ -116,19 +116,60 @@ def task3():
 # [时间, 方法, 路径, 状态码, 耗时] 五列，写到一个新的 CSV 里（表头自己定）。
 # 提示：先用 re 写正则，再决定哪部分是"合法"。
 import csv
+import re
 zheng = r'^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}).*?\s(GET|POST|PUT|DELETE)\s(/[^\s]+)\s(\d{3})\s(\d+)$'
+filename = os.path.join('..', 'projects/p1-log-analyzer/sample_access.log')
+# 整体优化，如果数据量大的话，下边做法是错误的，不能将读出来的数据存储到list中，应该边读边写。初学阶段文件小无所谓
+'''
+with open(读文件) as f_read,open(写文件) as f_write:
+    cw = csv.writer(f_write)
+    for line in f_read:
+        cw.writerow(match.groups)
+'''
 def task4():
     # TODO
-    pass
+    heard = ['时间', '方法', '路径', '状态码', '耗时']
+    list1 = []
 
+    with open(filename, encoding='utf8', mode='rt') as file:
+        for line in file:
+            line = line.rstrip()
+            match = re.search(zheng, line)
+            if match:
+                # 优化点：正则提供了直接将匹配数据直接存入list的功能，不需要手动拼接
+                # list1.append([i for i in line.split(' ') if not (i.find('INFO') != -1 or i.find('http-nio') != -1) and i != ''])
+                list1.append(list(match.groups()))
+    with open(os.path.join('.', r'resources\task4.csv'), encoding='utf8', mode='wt', newline='') as file:
+        cw = csv.writer(file)
+        cw.writerow(heard)
+        # 优化点：不使用for，一次性将二维列表存储进csv中，writerows和for效率一样。
+        # for h in list1:
+        #     print(h)
+        #     lists = [h[0] + ' ' + h[1]]
+        #     print('1 ',lists)
+        #     list3 = lists + h[2:]
+        #     print(h[2:])
+        #     cw.writerow(list3)
+        cw.writerows(list1)
+    pass
+# task4()
 
 # ---------- 5. 基础异常捕获 ----------
 # 写一个 safe_divide(a, b)：正常返回 a/b；
 # b 为 0 返回 "除数不能为0"；a 或 b 不是数字返回 "参数必须是数字"。
 
 def safe_divide(a, b):
-    # TODO
-    pass
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return '除数不能为0'
+    # 优化点，把ValueError也捕获，以防有人传'10'这种
+    except (TypeError, ValueError):
+        return '参数必须是数字'
+
+# print(safe_divide(10, 0))
+# print(safe_divide(10, 5))
+# print(safe_divide('10', 2))
 
 
 # ---------- 6. else 与 finally ----------
@@ -138,8 +179,22 @@ def safe_divide(a, b):
 
 def read_first_line(path):
     # TODO
+    value = None
+    try:
+        with open(path, encoding='utf8', mode='rt') as file:
+            value = file.readline().rstrip()
+    # 优化点：抓错了了异常类型，FileExistsError是文件已存在错误
+    # except FileExistsError:
+    except FileNotFoundError:
+        value = None
+    # 优化点：finally里边不能用return，不然会吞掉错误信息
+    finally:
+        print('读取结束')
+    return value
     pass
 
+# path = os.path.join('.', 'resources', 'sample.txt')
+# print(read_first_line(path))
 
 # ---------- 7. 主动抛出异常 ----------
 # 写一个函数 check_age(age)：
@@ -148,7 +203,14 @@ def read_first_line(path):
 
 def check_age(age):
     # TODO
-    pass
+    # 优化点，range是个迭代器，能用但是一般判断时不这么写
+    if age < 0 or age > 150:
+    # if age not in range(0, 151):
+        raise ValueError(f'年龄不合法：{age}')
+    return age
+
+# print(check_age(120))
+# check_age(200)
 
 
 # ---------- 8. 自定义异常 + 批量处理 ----------
@@ -157,13 +219,39 @@ def check_age(age):
 # 由调用方捕获并统计失败行数，最后打印 "成功 x 行，失败 y 行"。
 
 class LogParseError(Exception):
-    pass
+    def __init__(self, value):
+        self.__value = value
+    def __str__(self):
+        # 优化点：可以传入错误信息
+        return '解析失败'
 
 
 def parse_lines(lines):
-    # TODO
-    pass
+    scs = 0
+    err = 0
+    # 优化点，不能将try包裹在for外层，这样，只要有一行报错，整个就结束了
+    for line in lines:
+        try:
+            line = line.rstrip()
+            # 优化点，传过来是文件遍历，会有空行存在，直接跳过空行
+            if not line:
+                continue
+            search = re.search(zheng, line)
+            if not search:
+                raise LogParseError(line)
+        except LogParseError as e:
+            err += 1
+            print(repr(e))
+        else:
+            scs += 1
+    print(scs)
+    print(err)
 
+with open(filename, encoding='utf-8',mode='rt') as file:
+    # 优化点：file本身是个迭代器，别用readlines读取所有，节省内存，直接给函数传递file
+    # read = file.readlines()
+    # parse_lines(lines=read)
+    parse_lines(file)
 
 if __name__ == '__main__':
     # task1()
