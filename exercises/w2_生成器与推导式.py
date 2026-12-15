@@ -4,24 +4,39 @@
 
 重点不是写出来，而是能说清"为什么这样写更省内存 / 更简洁"。
 """
+import sys
 
 
 # ---------- 1. 生成器入门 ----------
 # 写一个生成器 countdown(n)，依次 yield n, n-1, ..., 1。
 # 用 for 消费它，并在消费过程中打印，观察它是"边产边消费"。
-
 def countdown(n):
-    # TODO
-    pass
+    while n > 0:
+        print(f'产生数字{n}')
+        yield n
+        n -= 1
+        print(f'恢复n变成{n}')
+def run_task1():
+    for i in countdown(10):
+        print(i)
 
 
 # ---------- 2. 生成器表达式 ----------
 # 用生成器表达式求 1~1000000 中所有 3 的倍数的和，要求不创建列表。
 # 再用列表推导写一遍，比较两者的内存占用（可用 sys.getsizeof 观察，说明差异原因）。
 
+# 优化点：将下边两个放进函数中，用到时再计算，其次，题目要求是3的倍数，可以直接用range的步长来实现。
+# gen = (num for num in range(1, 1000001) if num % 3 == 0)
+# list1 = [num for num in range(1, 1000001) if num % 3 == 0]
 def task2():
-    # TODO
-    pass
+    # 优化点：先算大小，再求和
+    gen = (num for num in range(3, 1000001, 3))
+    gensize = sys.getsizeof(gen)
+    print('gen ', sum(gen), gensize)
+    list1 = [num for num in range(3, 1000001, 3)]
+    listsize = sys.getsizeof(list1)
+    print('list', sum(list1), listsize)
+# task2()
 
 
 # ---------- 3. 用生成器读大文件 ----------
