@@ -42,20 +42,75 @@ def task2():
 # ---------- 3. 用生成器读大文件 ----------
 # 写一个生成器 read_large(path)，逐行 yield 去掉空白后的非空行。
 # 用它统计 projects/p1-log-analyzer/sample_access.log 中状态码 500 的行数。
-
+import os
+import re
 def read_large(path):
-    # TODO
-    pass
+    with open(path, encoding='utf8', mode='rt') as file:
+        for line in file:
+            line = line.strip()
+            if line:
+                yield line
+
+def xf_file():
+    count = 0
+    zheng = re.compile(
+        r'^(?P<timestamp>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})\s+'
+        r'(?P<level>[A-Z]+)\s+'
+        r'\[(?P<thread>[^\]]+)\]\s+'
+        r'(?P<method>[A-Z]+)\s+'
+        r'(?P<path>\S+)\s+'
+        r'(?P<status>\d{3})\s+'
+        r'(?P<duration>\d+(?:\.\d+)?)\s*$'
+    )
+    path = os.path.join('..', 'projects','p1-log-analyzer', 'sample_access.log')
+    for large in read_large(path):
+        search = re.search(zheng, large)
+        if search and search.groups()[-2] == '500':
+            print(search.groups())
+            count += 1
+    # large = read_large(path)
+    # while True:
+    #     try:
+    #         line = next(large)
+    #     except StopIteration:
+    #         break
+    #     else:
+    #         search = re.search(zheng, line)
+    #         if search and search.groups()[-2] == '500':
+    #             count += 1
+    return count
+
+# print(xf_file())
 
 
 # ---------- 4. 迭代器协议 ----------
 # 自己写一个类 ReverseIter，传入一个列表，用 for 遍历时倒序输出。
 # 要求实现 __iter__ 和 __next__，next 到底时抛 StopIteration。
-
+# 优化点：下边我的写法都是错误的，所有迭代器需要手动维护一个索引，要不然读完list后就空了
 class ReverseIter:
-    # TODO
-    pass
-
+    def __init__(self, list1: list):
+        self.list1 = list1
+        self.index = len(list1) - 1
+    def __iter__(self):
+        return self
+    def __next__(self):
+        # 优化点：使用索引来遍历list，而非使用pop函数
+        if self.index < 0:
+            raise StopIteration
+        value = self.list1[self.index]
+        self.index -= 1
+        return value
+        '''
+        if not self.list1:
+            raise StopIteration
+        return self.list1.pop()
+        # for l in self.list1:
+        #     return l
+        '''
+# list1 = [1,2,3,4,5,6]
+# res = ReverseIter(list1)
+# for i in res:
+#     print(i)
 
 # ---------- 5. 字典推导式 ----------
 # 给定 words = ['apple', 'banana', 'apple', 'cherry', 'banana', 'apple']
@@ -63,17 +118,35 @@ class ReverseIter:
 
 def task5():
     words = ['apple', 'banana', 'apple', 'cherry', 'banana', 'apple']
-    # TODO
-    pass
+    # 优化点：最好别直接遍历整个列表，时间复杂度太高了，将其转成set，去重遍历（缺点，会改变第一次单次出现的顺序），或者dict.fromkeys(words) 会按照原顺序去重
+    dict1 = {word: words.count(word) for word in set(words)}
+    dict2 = {word: words.count(word) for word in dict.fromkeys(words)}
+    # dict1 = {word: words.count(word) for word in words}
+    print(dict1)
+    print(dict2)
+task5()
 
 
 # ---------- 6. 集合推导式 ----------
 # 给定一段文本，用集合推导式得到其中所有出现过的字符（去重），并输出个数。
-
+from collections import Counter
 def task6():
     text = 'hello python world'
-    # TODO
-    pass
+    set1 = {chat for chat in text}
+    print(set1)
+    print(len(set1))
+    # 进阶点：可以使用collections中的Counter类，直接使用text.count效率太低了
+    counter = Counter(text)
+    for ch, count in counter.items():
+        print(repr(ch), count)
+    # for i in set1:
+    #     print(repr(i), text.count(i))
+# task6()
+# 拓展，如果不需要使用集合推导式，那么两行就搞定了
+# text = 'hello python world'
+# sets = set(text)
+# print(sets)
+# print(len(sets))
 
 
 # ---------- 7. sorted 的 key ----------
