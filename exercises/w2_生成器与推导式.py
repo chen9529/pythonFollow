@@ -4,6 +4,7 @@
 
 重点不是写出来，而是能说清"为什么这样写更省内存 / 更简洁"。
 """
+import collections
 import sys
 
 
@@ -124,7 +125,7 @@ def task5():
     # dict1 = {word: words.count(word) for word in words}
     print(dict1)
     print(dict2)
-task5()
+# task5()
 
 
 # ---------- 6. 集合推导式 ----------
@@ -158,19 +159,48 @@ def task7():
     students = [{'name': 'Amy', 'score': 88},
                 {'name': 'Bob', 'score': 95},
                 {'name': 'Cat', 'score': 88}]
-    # TODO
-    pass
+    # 优化点：数字类型可以加 - 负号，升序就变成了降序，降序变成升序
+    # l = sorted(students, key=(lambda line: (line['score'], line['name'])), reverse=True)
+    l = sorted(students, key=(lambda line: (-line['score'], line['name'])))
+    print(l)
+
+    # 也可以写成两行
+    result = sorted(students, key=lambda s: s['name'])
+    result = sorted(result, key=lambda s: s['score'], reverse=True)
+    print(result)
+# task7()
 
 
 # ---------- 8. Counter / defaultdict ----------
 # 用 collections.Counter 统计一句话的词频，输出出现最多的 3 个词；
 # 再用 collections.defaultdict(list) 把一句话按首字母分组，输出 {首字母: [单词...]}。
 
+from collections import defaultdict
 def task8():
-    from collections import Counter, defaultdict
     sentence = 'the quick brown fox jumps over the lazy dog the end'
-    # TODO
-    pass
+    # split()使用默认会按照任意空白分割，比 ' '更稳
+    # lists = sentence.split(' ')
+    lists = sentence.split()
+    words = Counter(lists)
+    # 取单次最多的3次  words.most_common
+    print(words.most_common(3))
+
+    # 普通字典写法
+    dict1 = {}
+    for word in lists:
+        key = word[0]
+        if key not in dict1:
+            dict1[key] = []
+        dict1[key].append(word)
+    print(dict1)
+
+    # collections.defaultdict(list) 获得一个 缺省值为空列表 的字典  defaultdict(<class 'list'>, {})
+    print(groups)
+    for word in lists:
+        groups[word[0]].append(word)
+    print(dict(groups))
+
+# task8()
 
 
 if __name__ == '__main__':
